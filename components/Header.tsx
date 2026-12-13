@@ -1,0 +1,78 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { signOut } from '@/app/login/actions';
+
+export const SECTIONS = [
+  { n: '01', href: '/companies', label: 'Companies' },
+  { n: '02', href: '/pipeline', label: 'Pipeline' },
+  { n: '03', href: '/dashboard', label: 'Dashboard' },
+  { n: '04', href: '/import', label: 'Import' },
+];
+
+function Mark() {
+  return (
+    <svg viewBox="0 0 44 22" aria-hidden="true">
+      <circle cx="11" cy="11" r="10" fill="currentColor" />
+      <circle cx="33" cy="11" r="9.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export default function Header() {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  if (path.startsWith('/login')) return null;
+
+  return (
+    <>
+      <header className="header">
+        <div className="header-inner">
+          <Link href="/" className="logo-mark"><Mark />Dealkiln</Link>
+          <nav className="crumbs" aria-label="Sections">
+            {SECTIONS.map((s) => (
+              <Link key={s.href} href={s.href} aria-current={path.startsWith(s.href) ? 'page' : undefined}>
+                {s.n} {s.label}
+              </Link>
+            ))}
+          </nav>
+          <button className="burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+            <span /><span />
+          </button>
+        </div>
+      </header>
+
+      {open && (
+        <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="menu-top">
+            <Link href="/" className="logo-mark"><Mark /></Link>
+            <button className="menu-close" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
+          </div>
+          <nav>
+            {SECTIONS.map((s) => (
+              <Link key={s.href} href={s.href}>
+                <small>{s.n}</small>
+                <span>{s.label}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="menu-foot">
+            <form action={signOut}><button>Sign out</button></form>
+            <span className="tiny">Data from Dealroom API, CSV imports and the team</span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
