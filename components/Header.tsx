@@ -45,7 +45,7 @@ export default function Header({ signInRequired }: { signInRequired: boolean }) 
           <nav className="crumbs" aria-label="Sections">
             {SECTIONS.map((s) => (
               <Link key={s.href} href={s.href} aria-current={path.startsWith(s.href) ? 'page' : undefined}>
-                {s.n} {s.label}
+                <small>{s.n}</small>{s.label}
               </Link>
             ))}
           </nav>
@@ -56,24 +56,28 @@ export default function Header({ signInRequired }: { signInRequired: boolean }) 
       </header>
 
       {open && (
-        <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="menu-top">
-            <Link href="/" className="logo-mark"><Mark /></Link>
-            <button className="menu-close" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
+        <>
+          <button className="menu-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
+            <div className="menu-top">
+              <Link href="/" className="logo-mark"><Mark />Dealkiln</Link>
+              <button className="menu-close" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
+            </div>
+            <nav>
+              {SECTIONS.map((s) => (
+                <Link key={s.href} href={s.href} aria-current={path.startsWith(s.href) ? 'page' : undefined}>
+                  <small>{s.n}</small>
+                  <span>{s.label}</span>
+                  <i aria-hidden="true">→</i>
+                </Link>
+              ))}
+            </nav>
+            <div className="menu-foot">
+              {signInRequired && <form action={signOut}><button>Sign out</button></form>}
+              <span className="tiny">Greater Boston · Dealroom imports, CSV and the team</span>
+            </div>
           </div>
-          <nav>
-            {SECTIONS.map((s) => (
-              <Link key={s.href} href={s.href}>
-                <small>{s.n}</small>
-                <span>{s.label}</span>
-              </Link>
-            ))}
-          </nav>
-          <div className="menu-foot">
-            {signInRequired && <form action={signOut}><button>Sign out</button></form>}
-            <span className="tiny">Data from Dealroom API, CSV imports and the team</span>
-          </div>
-        </div>
+        </>
       )}
     </>
   );

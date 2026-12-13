@@ -30,7 +30,7 @@ export default async function Home() {
         </h1>
         <div className="row wrap" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <p className="lede">Greater Boston&apos;s startups, from Kendall Square to the Seaport: who is building, who is funding them, and the deals moving through our pipeline.</p>
-          <span className="mark" aria-hidden="true">✳ ©</span>
+          <span className="mark" aria-hidden="true">✳</span>
         </div>
       </section>
 
