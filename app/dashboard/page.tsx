@@ -93,7 +93,7 @@ export default async function EcosystemPage({ searchParams }: { searchParams: Pr
 
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero tone-blue">
         <span className="label">05 — Ecosystem</span>
         <h1 className="display">Boston<br /><em>ecosystem</em></h1>
         <div className="row wrap">

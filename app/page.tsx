@@ -24,7 +24,7 @@ export default async function Home() {
 
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero tone-amaranth">
         <h1 className="display">
           Boston<br /><em>startup</em><br />room
         </h1>

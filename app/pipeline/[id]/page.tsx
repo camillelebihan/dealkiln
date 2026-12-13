@@ -12,7 +12,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   const { supabase } = await requireMember();
   const { data } = await supabase
     .from('deals')
-    .select('*, company:companies(id, name, logo_url, hq_city, hq_country, sectors), lead:investors(id, name)')
+    .select('*, company:companies(id, name, logo_url, website, hq_city, hq_country, sectors), lead:investors(id, name)')
     .eq('id', id)
     .maybeSingle();
   if (!data) notFound();
@@ -22,7 +22,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
 
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero tone-evergreen">
         <Link href="/pipeline" className="label" style={{ textDecoration: 'none' }}>← 02 Pipeline</Link>
         <h1 className="h2">{d.company?.name ?? 'Deal'}<br /><em style={{ fontWeight: 300 }}>{d.round_type ?? STAGE_LABEL[d.stage]}</em></h1>
         <div className="facts">

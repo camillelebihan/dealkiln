@@ -61,7 +61,7 @@ export type Deal = {
 };
 
 export type DealWithCompany = Deal & {
-  company: Pick<Company, 'id' | 'name' | 'logo_url' | 'hq_city' | 'hq_country' | 'sectors'> | null;
+  company: Pick<Company, 'id' | 'name' | 'logo_url' | 'website' | 'hq_city' | 'hq_country' | 'sectors'> | null;
   lead: Pick<Investor, 'id' | 'name'> | null;
 };
 

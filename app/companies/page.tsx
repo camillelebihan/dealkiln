@@ -6,6 +6,7 @@ import { requireMember } from '@/lib/auth';
 import { int, money, place } from '@/lib/format';
 import type { Company } from '@/lib/types';
 import { NEIGHBORHOODS, UNIVERSITIES } from '@/lib/boston';
+import Logo from '@/components/Logo';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
 
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero tone-blue">
         <span className="label">01 — Database</span>
         <h1 className="display">Compa<em>nies</em></h1>
         <p className="lede">{count ?? 0} startups across Greater Boston. Filter by hub, neighbourhood or university, and open any profile for its deep dive.</p>
@@ -127,7 +128,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
                   <td><WatchStar id={c.id} on={c.watchlist} name={c.name} /></td>
                   <td>
                     <Link href={`/companies/${c.id}`} className="co">
-                      {c.logo_url ? <img src={c.logo_url} alt="" className="logo" /> : <span className="logo">{c.name.slice(0, 1)}</span>}
+                      <Logo name={c.name} logoUrl={c.logo_url} website={c.website} />
                       <span><strong>{c.name}</strong>{c.is_unicorn && <span className="badge solid">Unicorn</span>}{c.tagline && <span className="desc">{c.tagline}</span>}</span>
                     </Link>
                   </td>

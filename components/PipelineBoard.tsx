@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { moveDeal } from '@/app/actions';
+import Logo from '@/components/Logo';
 import { money } from '@/lib/format';
 import { STAGES, STAGE_LABEL, type DealWithCompany, type Stage } from '@/lib/types';
 
@@ -70,7 +71,8 @@ export default function PipelineBoard({ initial }: { initial: DealWithCompany[] 
                   onDragStart={(e) => { setDragId(d.id); e.dataTransfer.effectAllowed = 'move'; }}
                   onDragEnd={() => { setDragId(null); setOver(null); }}
                 >
-                  <Link href={`/pipeline/${d.id}`} style={{ textDecoration: 'none' }}>
+                  <Link href={`/pipeline/${d.id}`} className="co" style={{ textDecoration: 'none' }}>
+                    {d.company && <Logo name={d.company.name} logoUrl={d.company.logo_url} website={d.company.website} />}
                     <strong>{d.company?.name ?? 'Unknown company'}</strong>
                   </Link>
                   <span className="muted">{[d.round_type, d.company?.hq_city].filter(Boolean).join(' · ') || '—'}</span>

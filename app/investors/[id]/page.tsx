@@ -5,17 +5,18 @@ import { requireMember } from '@/lib/auth';
 import { CITIES, INVESTOR_KINDS, NEIGHBORHOODS } from '@/lib/boston';
 import { money } from '@/lib/format';
 import { STAGE_LABEL, type Company, type Deal, type Investor } from '@/lib/types';
+import Logo from '@/components/Logo';
 
 export const dynamic = 'force-dynamic';
 
-type Holding = { stage: string | null; company: Pick<Company, 'id' | 'name' | 'hq_city' | 'total_funding_usd' | 'sectors' | 'is_unicorn'> | null };
+type Holding = { stage: string | null; company: Pick<Company, 'id' | 'name' | 'hq_city' | 'total_funding_usd' | 'sectors' | 'is_unicorn' | 'website' | 'logo_url'> | null };
 
 export default async function InvestorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase } = await requireMember();
   const [{ data: inv }, { data: holdings }, { data: deals }] = await Promise.all([
     supabase.from('investors').select('*').eq('id', id).maybeSingle(),
-    supabase.from('company_investors').select('stage, company:companies(id, name, hq_city, total_funding_usd, sectors, is_unicorn)').eq('investor_id', id),
+    supabase.from('company_investors').select('stage, company:companies(id, name, hq_city, total_funding_usd, sectors, is_unicorn, website, logo_url)').eq('investor_id', id),
     supabase.from('deals').select('*, company:companies(id, name)').eq('lead_investor_id', id),
   ]);
   if (!inv) notFound();
@@ -28,7 +29,7 @@ export default async function InvestorPage({ params }: { params: Promise<{ id: s
 
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero tone-olive">
         <Link href="/investors" className="label" style={{ textDecoration: 'none' }}>← 03 Investors</Link>
         <h1 className="h2">{i.name}<br /><em style={{ fontWeight: 300 }}>{i.kind}{i.city ? ` · ${i.city}` : ''}</em></h1>
         {i.summary && <p className="lede">{i.summary}</p>}
@@ -52,7 +53,7 @@ export default async function InvestorPage({ params }: { params: Promise<{ id: s
               <tbody>
                 {hs.map((h) => (
                   <tr key={h.company!.id}>
-                    <td><Link href={`/companies/${h.company!.id}`}><strong style={{ fontWeight: 500 }}>{h.company!.name}</strong></Link>{h.company!.is_unicorn && <span className="badge solid">Unicorn</span>}</td>
+                    <td><Link href={`/companies/${h.company!.id}`} className="co"><Logo name={h.company!.name} logoUrl={h.company!.logo_url} website={h.company!.website} /><strong>{h.company!.name}</strong></Link>{h.company!.is_unicorn && <span className="badge solid">Unicorn</span>}</td>
                     <td>{h.stage ?? '—'}</td>
                     <td>{h.company!.hq_city ?? '—'}</td>
                     <td className="num">{money(h.company!.total_funding_usd)}</td>

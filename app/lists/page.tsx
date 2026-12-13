@@ -3,11 +3,12 @@ import { requireMember } from '@/lib/auth';
 import { placeFor } from '@/lib/boston';
 import { date, money } from '@/lib/format';
 import type { Company } from '@/lib/types';
+import Logo from '@/components/Logo';
 
 export const dynamic = 'force-dynamic';
 
 type Search = { sector?: string; hub?: string; sort?: string; unicorns?: string; since?: string };
-type Row = Pick<Company, 'id' | 'name' | 'tagline' | 'logo_url' | 'hq_city' | 'neighborhood' | 'founded_year' | 'total_funding_usd' | 'valuation_usd' | 'is_unicorn' | 'sectors' | 'synced_at' | 'source' | 'tags'>;
+type Row = Pick<Company, 'id' | 'name' | 'tagline' | 'logo_url' | 'website' | 'hq_city' | 'neighborhood' | 'founded_year' | 'total_funding_usd' | 'valuation_usd' | 'is_unicorn' | 'sectors' | 'synced_at' | 'source' | 'tags'>;
 
 const SORTS = {
   funding: { label: 'total funding', key: (r: Row) => r.total_funding_usd ?? -1 },
@@ -20,7 +21,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
   const { supabase } = await requireMember();
   const { data } = await supabase
     .from('companies')
-    .select('id, name, tagline, logo_url, hq_city, neighborhood, founded_year, total_funding_usd, valuation_usd, is_unicorn, sectors, synced_at, source, tags');
+    .select('id, name, tagline, logo_url, website, hq_city, neighborhood, founded_year, total_funding_usd, valuation_usd, is_unicorn, sectors, synced_at, source, tags');
   const all = ((data ?? []) as Row[]).filter((r) => placeFor(r.hq_city, r.neighborhood));
 
   const sectorCounts = new Map<string, number>();
@@ -54,7 +55,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero tone-orchid">
         <span className="label">02 — Top lists › {where}</span>
         <h1 className="display">
           {subject.charAt(0).toUpperCase() + subject.slice(1)}<br /><em>in {where}</em>
@@ -122,7 +123,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
                   <td className="rank">{i + 1}</td>
                   <td>
                     <Link href={`/companies/${r.id}`} className="co">
-                      {r.logo_url ? <img src={r.logo_url} alt="" className="logo" /> : <span className="logo">{r.name.slice(0, 1)}</span>}
+                      <Logo name={r.name} logoUrl={r.logo_url} website={r.website} />
                       <span>
                         <strong>{r.name}</strong>
                         {r.is_unicorn && <span className="badge solid">Unicorn</span>}

@@ -10,10 +10,11 @@ import { requireMember } from '@/lib/auth';
 import { NEIGHBORHOODS, UNIVERSITIES } from '@/lib/boston';
 import { date, int, money } from '@/lib/format';
 import { STAGES, STAGE_LABEL, type Company, type Deal, type FundingRound, type Investor, type Metric, type Note } from '@/lib/types';
+import Logo from '@/components/Logo';
 
 export const dynamic = 'force-dynamic';
 
-type Peer = Pick<Company, 'id' | 'name' | 'hq_city' | 'sectors' | 'total_funding_usd' | 'founded_year' | 'tagline'>;
+type Peer = Pick<Company, 'id' | 'name' | 'hq_city' | 'sectors' | 'total_funding_usd' | 'founded_year' | 'tagline' | 'website' | 'logo_url'>;
 
 function monthYear(d: string | null) {
   if (!d) return 'Date unknown';
@@ -42,10 +43,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   // Peers: same sector (similar companies) and same hub (ecosystem).
   const [{ data: sameSector }, { data: sameHub }] = await Promise.all([
     c.sectors.length
-      ? supabase.from('companies').select('id, name, hq_city, sectors, total_funding_usd, founded_year, tagline').overlaps('sectors', c.sectors).neq('id', c.id).order('total_funding_usd', { ascending: false, nullsFirst: false }).limit(6)
+      ? supabase.from('companies').select('id, name, hq_city, sectors, total_funding_usd, founded_year, tagline, website, logo_url').overlaps('sectors', c.sectors).neq('id', c.id).order('total_funding_usd', { ascending: false, nullsFirst: false }).limit(6)
       : Promise.resolve({ data: [] }),
     c.hq_city
-      ? supabase.from('companies').select('id, name, hq_city, sectors, total_funding_usd, founded_year, tagline').eq('hq_city', c.hq_city).neq('id', c.id).order('total_funding_usd', { ascending: false, nullsFirst: false }).limit(8)
+      ? supabase.from('companies').select('id, name, hq_city, sectors, total_funding_usd, founded_year, tagline, website, logo_url').eq('hq_city', c.hq_city).neq('id', c.id).order('total_funding_usd', { ascending: false, nullsFirst: false }).limit(8)
       : Promise.resolve({ data: [] }),
   ]);
   const hubIds = ((sameHub ?? []) as Peer[]).map((p) => p.id).concat(c.id);
@@ -73,7 +74,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero tone-blue">
         <div className="row" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <span className="label">
             <Link href="/companies" style={{ textDecoration: 'none' }}>Profiles / Companies</Link> / {c.name}
@@ -82,7 +83,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
         </div>
         <span className="label">Company deep dive</span>
         <div className="row" style={{ alignItems: 'center', gap: 24 }}>
-          {c.logo_url ? <img src={c.logo_url} alt="" className="logo lg" /> : <span className="logo lg">{c.name.slice(0, 1)}</span>}
+          <Logo name={c.name} logoUrl={c.logo_url} website={c.website} size="lg" />
           <h1 className="h2">
             {c.name}
             {c.is_unicorn && <span className="badge solid">Unicorn</span>}
@@ -207,6 +208,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
             <div className="cards">
               {((sameHub ?? []) as Peer[]).map((p) => (
                 <Link key={p.id} href={`/companies/${p.id}`}>
+                  <Logo name={p.name} logoUrl={p.logo_url} website={p.website} />
                   <strong>{p.name}</strong>
                   <span className="muted">{money(p.total_funding_usd)} raised{p.founded_year ? ` · founded ${p.founded_year}` : ''}</span>
                 </Link>
@@ -236,6 +238,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
         <div className="cards">
           {((sameSector ?? []) as Peer[]).map((p) => (
             <Link key={p.id} href={`/companies/${p.id}`}>
+              <Logo name={p.name} logoUrl={p.logo_url} website={p.website} />
               <strong>{p.name}</strong>
               <span className="muted">{p.hq_city ?? '—'} · {p.tagline ?? p.sectors.join(', ')}</span>
             </Link>
