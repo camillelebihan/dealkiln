@@ -16,6 +16,14 @@ Next.js 15 (App Router) · Supabase (Postgres, auth, row-level security) · depl
 
 Only emails listed in `team_members` can see or change anything. Row-level security enforces this in the database, not only in the app.
 
+## Sign-in (currently off)
+
+Sign-in is off for now: anyone who opens the site goes straight in, and notes and deals are recorded under `OPEN_MODE_EMAIL`.
+To require sign-in again:
+1. Run `supabase/migrations/disable_open_mode.sql` in the Supabase SQL editor.
+2. Set `REQUIRE_SIGN_IN=true` in Vercel and redeploy.
+3. In Supabase → Authentication → URL Configuration, set the Site URL to the live address and add `<site>/auth/callback` as a redirect URL.
+
 ## Setup (about 10 minutes)
 
 1. **Supabase**: create a project, open the SQL editor, run `supabase/schema.sql`, then add your team:

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
+import { SIGN_IN_REQUIRED } from '@/lib/auth';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <Header />
+        <Header signInRequired={SIGN_IN_REQUIRED} />
         {children}
       </body>
     </html>

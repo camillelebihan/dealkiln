@@ -21,7 +21,7 @@ function Mark() {
   );
 }
 
-export default function Header() {
+export default function Header({ signInRequired }: { signInRequired: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -68,7 +68,7 @@ export default function Header() {
             ))}
           </nav>
           <div className="menu-foot">
-            <form action={signOut}><button>Sign out</button></form>
+            {signInRequired && <form action={signOut}><button>Sign out</button></form>}
             <span className="tiny">Data from Dealroom API, CSV imports and the team</span>
           </div>
         </div>

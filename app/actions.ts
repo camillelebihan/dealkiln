@@ -28,7 +28,7 @@ function fail(e: unknown): { ok: false; error: string } {
 // ---------- Companies ----------
 
 export async function createCompany(formData: FormData) {
-  const { supabase } = await requireMember();
+  const { supabase, user } = await requireMember();
   const name = text(formData, 'name');
   if (!name) return;
   const { data, error } = await supabase
@@ -40,6 +40,7 @@ export async function createCompany(formData: FormData) {
       hq_country: text(formData, 'hq_country'),
       sectors: splitList(formData.get('sectors')),
       source: 'manual',
+      created_by: user.email,
     })
     .select('id')
     .single();
@@ -88,10 +89,10 @@ export async function deleteCompany(id: string) {
 }
 
 export async function addNote(companyId: string, formData: FormData) {
-  const { supabase } = await requireMember();
+  const { supabase, user } = await requireMember();
   const body = text(formData, 'body');
   if (!body) return;
-  await supabase.from('company_notes').insert({ company_id: companyId, body });
+  await supabase.from('company_notes').insert({ company_id: companyId, body, author: user.email });
   revalidatePath(`/companies/${companyId}`);
 }
 
@@ -104,7 +105,7 @@ export async function deleteNote(companyId: string, noteId: string) {
 // ---------- Pipeline ----------
 
 export async function addDeal(companyId: string, formData: FormData) {
-  const { supabase } = await requireMember();
+  const { supabase, user } = await requireMember();
   const stage = (text(formData, 'stage') ?? 'sourcing') as Stage;
   await supabase.from('deals').insert({
     company_id: companyId,
@@ -112,6 +113,7 @@ export async function addDeal(companyId: string, formData: FormData) {
     round_type: text(formData, 'round_type'),
     ask_usd: amount(formData, 'ask_usd'),
     pre_money_usd: amount(formData, 'pre_money_usd'),
+    owner: user.email,
   });
   revalidatePath(`/companies/${companyId}`);
   revalidatePath('/pipeline');

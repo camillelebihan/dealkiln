@@ -4,6 +4,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 const PUBLIC_PATHS = ['/login', '/auth'];
 
 export async function middleware(request: NextRequest) {
+  // Open mode: no sign-in, every page is reachable directly.
+  if (process.env.REQUIRE_SIGN_IN !== 'true') {
+    if (request.nextUrl.pathname.startsWith('/login')) {
+      return NextResponse.redirect(new URL('/', request.url));
+    }
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
