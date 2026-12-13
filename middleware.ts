@@ -29,7 +29,9 @@ export async function middleware(request: NextRequest) {
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
+    const failedLink = url.searchParams.has('error') || url.searchParams.has('error_code');
     url.pathname = '/login';
+    url.search = failedLink ? '?error=link' : '';
     return NextResponse.redirect(url);
   }
   return response;

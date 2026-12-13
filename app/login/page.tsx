@@ -30,7 +30,10 @@ export default async function LoginPage({
         {error === 'not-on-team' && (
           <p className="notice">You are signed in, but this email is not on the team yet. Ask an admin to add it.</p>
         )}
-        {error === 'send' && <p className="notice">The link could not be sent. Try again in a minute.</p>}
+        {error === 'link' && (
+          <p className="notice">That sign-in link has expired or was already used. Each link works once: request a new one and open it in this browser.</p>
+        )}
+        {error === 'send' &&<p className="notice">The link could not be sent. Try again in a minute.</p>}
       </div>
     </main>
   );
