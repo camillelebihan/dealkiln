@@ -9,7 +9,7 @@ export default async function PipelinePage() {
   const { supabase } = await requireMember();
   const { data } = await supabase
     .from('deals')
-    .select('*, company:companies(id, name, logo_url, hq_city, hq_country, sectors)')
+    .select('*, company:companies(id, name, logo_url, hq_city, hq_country, sectors), lead:investors(id, name)')
     .order('updated_at', { ascending: false });
   const deals = (data ?? []) as DealWithCompany[];
 

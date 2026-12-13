@@ -39,6 +39,8 @@ export async function createCompany(formData: FormData) {
       hq_city: text(formData, 'hq_city'),
       hq_country: text(formData, 'hq_country'),
       sectors: splitList(formData.get('sectors')),
+      neighborhood: text(formData, 'neighborhood'),
+      universities: formData.getAll('universities').map(String).filter(Boolean),
       source: 'manual',
       created_by: user.email,
     })
@@ -67,6 +69,19 @@ export async function updateCompany(id: string, formData: FormData) {
       founded_year: whole(formData, 'founded_year'),
       last_round: text(formData, 'last_round'),
       summary: text(formData, 'summary'),
+      neighborhood: text(formData, 'neighborhood'),
+      universities: formData.getAll('universities').map(String).filter(Boolean),
+      is_unicorn: formData.get('is_unicorn') === 'on',
+      description: text(formData, 'description'),
+      revenue_usd: amount(formData, 'revenue_usd'),
+      people: String(formData.get('people') ?? '')
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((l) => {
+          const [name, ...role] = l.split(/\s+[—–-]\s+/);
+          return { name: name.trim(), role: role.join(' - ').trim() || undefined };
+        }),
     })
     .eq('id', id);
   if (error) throw new Error(error.message);
@@ -113,6 +128,7 @@ export async function addDeal(companyId: string, formData: FormData) {
     round_type: text(formData, 'round_type'),
     ask_usd: amount(formData, 'ask_usd'),
     pre_money_usd: amount(formData, 'pre_money_usd'),
+    lead_investor_id: text(formData, 'lead_investor_id'),
     owner: user.email,
   });
   revalidatePath(`/companies/${companyId}`);
@@ -144,6 +160,7 @@ export async function updateDeal(id: string, formData: FormData) {
       owner: text(formData, 'owner'),
       next_step: text(formData, 'next_step'),
       due_date: text(formData, 'due_date'),
+      lead_investor_id: text(formData, 'lead_investor_id'),
     })
     .eq('id', id);
   if (error) throw new Error(error.message);
@@ -157,6 +174,111 @@ export async function deleteDeal(id: string) {
   await supabase.from('deals').delete().eq('id', id);
   revalidatePath('/pipeline');
   redirect('/pipeline');
+}
+
+// ---------- Funding rounds, metrics, investors ----------
+
+export async function addRound(companyId: string, formData: FormData) {
+  const { supabase } = await requireMember();
+  const month = text(formData, 'round_date');
+  await supabase.from('funding_rounds').insert({
+    company_id: companyId,
+    round_date: month ? (month.length === 7 ? `${month}-01` : month) : null,
+    round_type: text(formData, 'round_type'),
+    amount_usd: amount(formData, 'amount_usd'),
+    valuation_usd: amount(formData, 'valuation_usd'),
+    investors: splitList(formData.get('investors')),
+  });
+  revalidatePath(`/companies/${companyId}`);
+}
+
+export async function deleteRound(companyId: string, roundId: string) {
+  const { supabase } = await requireMember();
+  await supabase.from('funding_rounds').delete().eq('id', roundId);
+  revalidatePath(`/companies/${companyId}`);
+}
+
+export async function saveMetric(companyId: string, formData: FormData) {
+  const { supabase } = await requireMember();
+  const year = whole(formData, 'year');
+  if (!year) return;
+  await supabase.from('company_metrics').upsert({
+    company_id: companyId,
+    year,
+    valuation_usd: amount(formData, 'valuation_usd'),
+    revenue_usd: amount(formData, 'revenue_usd'),
+    employees: whole(formData, 'employees'),
+  });
+  revalidatePath(`/companies/${companyId}`);
+}
+
+export async function createInvestor(formData: FormData) {
+  const { supabase } = await requireMember();
+  const name = text(formData, 'name');
+  if (!name) return;
+  const { data, error } = await supabase
+    .from('investors')
+    .insert({
+      name,
+      kind: text(formData, 'kind') ?? 'VC',
+      city: text(formData, 'city'),
+      neighborhood: text(formData, 'neighborhood'),
+      website: text(formData, 'website'),
+      focus: splitList(formData.get('focus')),
+      summary: text(formData, 'summary'),
+    })
+    .select('id')
+    .single();
+  if (error) throw new Error(error.message);
+  revalidatePath('/investors');
+  redirect(`/investors/${data.id}`);
+}
+
+export async function updateInvestor(id: string, formData: FormData) {
+  const { supabase } = await requireMember();
+  await supabase
+    .from('investors')
+    .update({
+      name: text(formData, 'name') ?? undefined,
+      kind: text(formData, 'kind') ?? undefined,
+      city: text(formData, 'city'),
+      neighborhood: text(formData, 'neighborhood'),
+      website: text(formData, 'website'),
+      focus: splitList(formData.get('focus')),
+      summary: text(formData, 'summary'),
+    })
+    .eq('id', id);
+  revalidatePath(`/investors/${id}`);
+  revalidatePath('/investors');
+}
+
+export async function deleteInvestor(id: string) {
+  const { supabase } = await requireMember();
+  await supabase.from('investors').delete().eq('id', id);
+  revalidatePath('/investors');
+  redirect('/investors');
+}
+
+/** Link an investor to a company by name; creates the investor if it is new. */
+export async function linkInvestor(companyId: string, formData: FormData) {
+  const { supabase } = await requireMember();
+  const name = text(formData, 'investor');
+  if (!name) return;
+  let { data: inv } = await supabase.from('investors').select('id').ilike('name', name).maybeSingle();
+  if (!inv) {
+    const created = await supabase.from('investors').insert({ name }).select('id').single();
+    inv = created.data;
+  }
+  if (!inv) return;
+  await supabase.from('company_investors').upsert({ company_id: companyId, investor_id: inv.id, stage: text(formData, 'stage') });
+  revalidatePath(`/companies/${companyId}`);
+  revalidatePath('/investors');
+}
+
+export async function unlinkInvestor(companyId: string, investorId: string) {
+  const { supabase } = await requireMember();
+  await supabase.from('company_investors').delete().eq('company_id', companyId).eq('investor_id', investorId);
+  revalidatePath(`/companies/${companyId}`);
 }
 
 // ---------- Dealroom ----------

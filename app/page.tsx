@@ -5,28 +5,31 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const { supabase } = await requireMember();
-  const [companies, watch, deals, active] = await Promise.all([
+  const [companies, watch, deals, active, investors] = await Promise.all([
     supabase.from('companies').select('id', { count: 'exact', head: true }),
     supabase.from('companies').select('id', { count: 'exact', head: true }).eq('watchlist', true),
     supabase.from('deals').select('id', { count: 'exact', head: true }),
     supabase.from('deals').select('id', { count: 'exact', head: true }).in('stage', ['screening', 'analysis', 'ic']),
+    supabase.from('investors').select('id', { count: 'exact', head: true }),
   ]);
 
   const items = [
     { n: '01', href: '/companies', t: 'Companies', c: `${companies.count ?? 0} profiles` },
-    { n: '02', href: '/pipeline', t: 'Pipeline', c: `${deals.count ?? 0} deals` },
-    { n: '03', href: '/dashboard', t: 'Dashboard', c: 'Sectors, cities, funding' },
-    { n: '04', href: '/import', t: 'Import', c: 'Dealroom API · CSV' },
+    { n: '02', href: '/lists', t: 'Top lists', c: 'Ranked by funding' },
+    { n: '03', href: '/investors', t: 'Investors', c: `${investors.count ?? 0} in Boston` },
+    { n: '04', href: '/pipeline', t: 'Pipeline', c: `${deals.count ?? 0} deals` },
+    { n: '05', href: '/dashboard', t: 'Ecosystem', c: 'Map, hubs, universities' },
+    { n: '06', href: '/import', t: 'Import', c: 'Dealroom API · CSV' },
   ];
 
   return (
     <main className="page">
       <section className="hero">
         <h1 className="display">
-          Startup<br /><em>intelligence</em><br />room
+          Boston<br /><em>startup</em><br />room
         </h1>
         <div className="row wrap" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          <p className="lede">The team&apos;s shared record of startups, the deals moving through the pipeline, and what the data says about each ecosystem.</p>
+          <p className="lede">Greater Boston&apos;s startups, from Kendall Square to the Seaport: who is building, who is funding them, and the deals moving through our pipeline.</p>
           <span className="mark" aria-hidden="true">✳ ©</span>
         </div>
       </section>

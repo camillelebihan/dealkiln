@@ -75,6 +75,7 @@ export default function PipelineBoard({ initial }: { initial: DealWithCompany[] 
                   </Link>
                   <span className="muted">{[d.round_type, d.company?.hq_city].filter(Boolean).join(' · ') || '—'}</span>
                   <span className="meta"><span>{money(d.ask_usd)}</span><span>{d.owner?.split('@')[0]}</span></span>
+                  {d.lead && <span className="muted">Lead: {d.lead.name}</span>}
                   {d.next_step && <span className="muted">→ {d.next_step}</span>}
                   <span className="row" style={{ gap: 6 }}>
                     <button className="chip" aria-label={`Move ${d.company?.name} back`} disabled={i === 0} onClick={() => step(d.id, -1)}>←</button>

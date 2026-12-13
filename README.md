@@ -1,4 +1,4 @@
-# Dealkiln
+# Dealkiln — Boston edition
 
 A shared startup database, deal-flow pipeline and ecosystem dashboard for a small investment team.
 Data comes from the official Dealroom API, from CSV exports, and from the team's own edits.
@@ -26,7 +26,7 @@ To require sign-in again:
 
 ## Setup (about 10 minutes)
 
-1. **Supabase**: create a project, open the SQL editor, run `supabase/schema.sql`, then add your team:
+1. **Supabase**: create a project, open the SQL editor, run `supabase/schema.sql`, then `supabase/migrations/boston.sql` (and `enable_open_mode.sql` if you want no sign-in), then add your team:
    ```sql
    insert into public.team_members (email, role) values ('you@example.com', 'admin');
    ```

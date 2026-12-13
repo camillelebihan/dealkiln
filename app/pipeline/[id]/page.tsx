@@ -12,11 +12,12 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   const { supabase } = await requireMember();
   const { data } = await supabase
     .from('deals')
-    .select('*, company:companies(id, name, logo_url, hq_city, hq_country, sectors)')
+    .select('*, company:companies(id, name, logo_url, hq_city, hq_country, sectors), lead:investors(id, name)')
     .eq('id', id)
     .maybeSingle();
   if (!data) notFound();
   const d = data as DealWithCompany;
+  const { data: investors } = await supabase.from('investors').select('id, name').order('name');
   const implied = d.ask_usd && d.pre_money_usd ? (d.ask_usd / (d.pre_money_usd + d.ask_usd)) * 100 : null;
 
   return (
@@ -29,6 +30,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           <div><span className="label">Ask</span><b>{money(d.ask_usd)}</b></div>
           <div><span className="label">Pre-money</span><b>{money(d.pre_money_usd)}</b></div>
           <div><span className="label">Dilution</span><b>{implied ? implied.toFixed(1) + '%' : '—'}</b></div>
+          <div><span className="label">Lead</span><b>{d.lead ? <Link href={`/investors/${d.lead.id}`}>{d.lead.name}</Link> : '—'}</b></div>
           <div><span className="label">Updated</span><b>{date(d.updated_at)}</b></div>
         </div>
         {d.company && <Link className="chip" href={`/companies/${d.company.id}`} style={{ alignSelf: 'flex-start' }}>Open company profile →</Link>}
@@ -47,6 +49,13 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           <label className="field"><span>Pre-money</span><input name="pre_money_usd" defaultValue={d.pre_money_usd ?? ''} placeholder="10M" /></label>
           <label className="field"><span>Owner</span><input name="owner" type="email" defaultValue={d.owner ?? ''} /></label>
           <label className="field"><span>Due</span><input name="due_date" type="date" defaultValue={d.due_date ?? ''} /></label>
+          <label className="field">
+            <span>Lead investor</span>
+            <select name="lead_investor_id" defaultValue={d.lead_investor_id ?? ''}>
+              <option value="">—</option>
+              {(investors ?? []).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+            </select>
+          </label>
         </div>
         <label className="field"><span>Next step</span><input name="next_step" defaultValue={d.next_step ?? ''} placeholder="Call with CFO on Thursday" /></label>
         <label className="field"><span>Investment thesis</span><textarea name="thesis" defaultValue={d.thesis ?? ''} /></label>

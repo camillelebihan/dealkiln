@@ -26,6 +26,12 @@ export type Company = {
   employees: number | null;
   founded_year: number | null;
   last_round: string | null;
+  neighborhood: string | null;
+  universities: string[];
+  is_unicorn: boolean;
+  description: string | null;
+  people: { name: string; role?: string }[];
+  revenue_usd: number | null;
   watchlist: boolean;
   summary: string | null;
   source: 'manual' | 'csv' | 'dealroom';
@@ -35,7 +41,7 @@ export type Company = {
   updated_at: string;
 };
 
-export type CompanyInput = Partial<Omit<Company, 'id' | 'created_at' | 'updated_at' | 'created_by'>> & { name: string };
+export type CompanyInput = Partial<Omit<Company, 'id' | 'created_at' | 'updated_at' | 'created_by' | 'people'>> & { name: string };
 
 export type Deal = {
   id: string;
@@ -49,12 +55,44 @@ export type Deal = {
   owner: string | null;
   next_step: string | null;
   due_date: string | null;
+  lead_investor_id: string | null;
   created_at: string;
   updated_at: string;
 };
 
 export type DealWithCompany = Deal & {
   company: Pick<Company, 'id' | 'name' | 'logo_url' | 'hq_city' | 'hq_country' | 'sectors'> | null;
+  lead: Pick<Investor, 'id' | 'name'> | null;
+};
+
+export type Investor = {
+  id: string;
+  name: string;
+  kind: 'VC' | 'Angel' | 'Corporate' | 'Accelerator' | 'University' | 'Other';
+  city: string | null;
+  neighborhood: string | null;
+  website: string | null;
+  focus: string[];
+  summary: string | null;
+  created_at: string;
+};
+
+export type FundingRound = {
+  id: string;
+  company_id: string;
+  round_date: string | null;
+  round_type: string | null;
+  amount_usd: number | null;
+  valuation_usd: number | null;
+  investors: string[];
+};
+
+export type Metric = {
+  company_id: string;
+  year: number;
+  valuation_usd: number | null;
+  revenue_usd: number | null;
+  employees: number | null;
 };
 
 export type Note = {

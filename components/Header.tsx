@@ -7,9 +7,11 @@ import { signOut } from '@/app/login/actions';
 
 export const SECTIONS = [
   { n: '01', href: '/companies', label: 'Companies' },
-  { n: '02', href: '/pipeline', label: 'Pipeline' },
-  { n: '03', href: '/dashboard', label: 'Dashboard' },
-  { n: '04', href: '/import', label: 'Import' },
+  { n: '02', href: '/lists', label: 'Top lists' },
+  { n: '03', href: '/investors', label: 'Investors' },
+  { n: '04', href: '/pipeline', label: 'Pipeline' },
+  { n: '05', href: '/dashboard', label: 'Ecosystem' },
+  { n: '06', href: '/import', label: 'Import' },
 ];
 
 function Mark() {
@@ -39,7 +41,7 @@ export default function Header({ signInRequired }: { signInRequired: boolean }) 
     <>
       <header className="header">
         <div className="header-inner">
-          <Link href="/" className="logo-mark"><Mark />Dealkiln</Link>
+          <Link href="/" className="logo-mark"><Mark />Dealkiln <span className="edition">Boston</span></Link>
           <nav className="crumbs" aria-label="Sections">
             {SECTIONS.map((s) => (
               <Link key={s.href} href={s.href} aria-current={path.startsWith(s.href) ? 'page' : undefined}>

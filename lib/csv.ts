@@ -18,6 +18,11 @@ const ALIASES: Record<keyof CompanyInput & string, string[]> = {
   founded_year: ['launch date', 'founded', 'founded year', 'year founded', 'launch year'],
   last_round: ['last round', 'last funding round', 'latest round', 'last funding type'],
   summary: ['notes', 'summary', 'comment'],
+  neighborhood: ['neighborhood', 'neighbourhood', 'district', 'area'],
+  universities: ['universities', 'university', 'spinout of', 'alma mater', 'spin-out'],
+  is_unicorn: ['unicorn', 'is unicorn'],
+  description: ['long description', 'about'],
+  revenue_usd: ['revenue', 'revenue (usd)'],
   watchlist: [],
   source: [],
   synced_at: [],
@@ -63,6 +68,11 @@ export function toCompanies(rows: Record<string, string>[], mapping: Mapping): C
         founded_year: founded ? parseInt(founded[0], 10) : null,
         last_round: String(pick(r, 'last_round') ?? '').trim() || null,
         summary: String(pick(r, 'summary') ?? '').trim() || null,
+        neighborhood: String(pick(r, 'neighborhood') ?? '').trim() || null,
+        universities: splitList(pick(r, 'universities')),
+        is_unicorn: mapping.is_unicorn ? /^(yes|true|1|unicorn)$/i.test(String(pick(r, 'is_unicorn') ?? '').trim()) : undefined,
+        description: String(pick(r, 'description') ?? '').trim() || null,
+        revenue_usd: parseAmount(pick(r, 'revenue_usd')),
       } satisfies CompanyInput;
     })
     .filter((c) => c.name);
@@ -82,4 +92,8 @@ export const MAPPABLE: { key: keyof CompanyInput; label: string }[] = [
   { key: 'employees', label: 'Employees' },
   { key: 'founded_year', label: 'Founded' },
   { key: 'last_round', label: 'Last round' },
+  { key: 'neighborhood', label: 'Neighbourhood' },
+  { key: 'universities', label: 'Universities' },
+  { key: 'is_unicorn', label: 'Unicorn (yes/no)' },
+  { key: 'revenue_usd', label: 'Revenue' },
 ];
