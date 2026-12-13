@@ -31,7 +31,7 @@ export default async function InvestorPage({ params }: { params: Promise<{ id: s
     <main className="page">
       <section className="hero tone-olive">
         <Link href="/investors" className="label" style={{ textDecoration: 'none' }}>← 03 Investors</Link>
-        <h1 className="h2">{i.name}<br /><em style={{ fontWeight: 300 }}>{i.kind}{i.city ? ` · ${i.city}` : ''}</em></h1>
+        <h1 className="h2">{i.name}<br /><em>{i.kind}{i.city ? ` · ${i.city}` : ''}</em></h1>
         {i.summary && <p className="lede">{i.summary}</p>}
         <div className="row wrap">
           {i.focus.map((f) => <span key={f} className="tag">{f}</span>)}

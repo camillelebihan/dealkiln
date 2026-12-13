@@ -17,7 +17,7 @@ export default async function PipelinePage() {
     <main className="page">
       <section className="hero tone-evergreen">
         <span className="label">02 — Deal flow</span>
-        <h1 className="display">Pipe<em>line</em></h1>
+        <h1 className="display">Deal pipeline</h1>
         <p className="lede">Drag a deal to another stage, or use the arrows. Open a card to write the thesis, risks and next step.</p>
       </section>
       <section className="section">

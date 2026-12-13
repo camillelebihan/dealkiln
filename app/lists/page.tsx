@@ -58,7 +58,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
       <section className="hero tone-orchid">
         <span className="label">02 — Top lists › {where}</span>
         <h1 className="display">
-          {subject.charAt(0).toUpperCase() + subject.slice(1)}<br /><em>in {where}</em>
+          {subject.charAt(0).toUpperCase() + subject.slice(1)} <em>in {where}</em>
         </h1>
         <p className="lede">
           {rows.length

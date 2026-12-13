@@ -95,7 +95,7 @@ export default async function EcosystemPage({ searchParams }: { searchParams: Pr
     <main className="page">
       <section className="hero tone-blue">
         <span className="label">05 — Ecosystem</span>
-        <h1 className="display">Boston<br /><em>ecosystem</em></h1>
+        <h1 className="display">The Boston ecosystem</h1>
         <div className="row wrap">
           <Link className={`chip ${scope !== 'watch' ? 'on' : ''}`} href="/dashboard">All companies</Link>
           <Link className={`chip ${scope === 'watch' ? 'on' : ''}`} href="/dashboard?scope=watch">★ Watchlist</Link>

@@ -55,7 +55,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
     <main className="page">
       <section className="hero tone-blue">
         <span className="label">01 — Database</span>
-        <h1 className="display">Compa<em>nies</em></h1>
+        <h1 className="display">Boston companies</h1>
         <p className="lede">{count ?? 0} startups across Greater Boston. Filter by hub, neighbourhood or university, and open any profile for its deep dive.</p>
       </section>
 
@@ -154,7 +154,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
         )}
       </section>
 
-      <section className="section split">
+      <section className="section split" id="add">
         <div className="stack">
           <h2 className="h3">Add from Dealroom</h2>
           <DealroomSearch />

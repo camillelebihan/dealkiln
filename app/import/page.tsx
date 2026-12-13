@@ -13,7 +13,7 @@ export default async function ImportPage() {
     <main className="page">
       <section className="hero tone-orchid">
         <span className="label">04 — Data in</span>
-        <h1 className="display">Im<em>port</em></h1>
+        <h1 className="display">Import data</h1>
         <p className="lede">Bring companies in from the Dealroom API or from a CSV export. Re-importing updates existing profiles and keeps the team&apos;s notes and tags.</p>
       </section>
 

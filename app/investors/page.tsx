@@ -35,7 +35,7 @@ export default async function InvestorsPage({ searchParams }: { searchParams: Pr
     <main className="page">
       <section className="hero tone-olive">
         <span className="label">03 — Capital</span>
-        <h1 className="display">Inves<em>tors</em></h1>
+        <h1 className="display">Investors</h1>
         <p className="lede">Boston VCs, angels, corporates and accelerators, with the companies they back and the deals they lead in your pipeline.</p>
       </section>
 

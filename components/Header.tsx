@@ -45,13 +45,16 @@ export default function Header({ signInRequired }: { signInRequired: boolean }) 
           <nav className="crumbs" aria-label="Sections">
             {SECTIONS.map((s) => (
               <Link key={s.href} href={s.href} aria-current={path.startsWith(s.href) ? 'page' : undefined}>
-                <small>{s.n}</small>{s.label}
+                {s.label}
               </Link>
             ))}
           </nav>
-          <button className="burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
-            <span /><span />
-          </button>
+          <div className="header-cta">
+            <Link className="btn small" href="/companies#add">Add a company</Link>
+            <button className="burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+              <span /><span />
+            </button>
+          </div>
         </div>
       </header>
 
